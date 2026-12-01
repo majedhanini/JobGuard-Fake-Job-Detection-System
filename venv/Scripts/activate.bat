@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set "VIRTUAL_ENV=C:\Users\Hp\Documents\JobGuard-Fake-Job-Detection-System\venv"
+set "VIRTUAL_ENV=C:\Users\rawna\OneDrive\Desktop\JobGuard-Fake-Job-Detection-System\venv"
 
 if not defined PROMPT set PROMPT=$P$G
 
