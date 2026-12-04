@@ -1,0 +1,6 @@
+Model,Best params
+Naive Bayes,alpha=0.001
+Decision Tree,"max_depth=None, min_samples_leaf=1"
+Random Forest,"n_estimators=400, max_depth=50, min_samples_leaf=2, max_features=sqrt"
+XGBoost,"n_estimators=400, max_depth=4, learning_rate=0.2, subsample=0.8"
+SVM,C=5
