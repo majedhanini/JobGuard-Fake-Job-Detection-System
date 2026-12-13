@@ -1,3 +1,6 @@
+"""Test on a dataset page: evaluate the selected model on many postings
+(built-in samples or an uploaded CSV) and download the predictions."""
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
@@ -7,13 +10,16 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_s
 from utils import (ROOT, preprocess, make_features, get_transformers, get_model,
                    fraud_score, apply_style, hero)
 
+# Page style + header
 apply_style()
 hero("🧪 Test on a dataset", "Evaluate a model on many postings at once and download the predictions.")
 
+# Fitted transformers + model chosen in the sidebar
 tfidf, ohe, scaler = get_transformers()
 model_name = st.session_state.get("model_name", "SVM")
 model = get_model(model_name)
 
+# ---- Choose the data ----
 src = st.radio("Data source", ["📂 Built-in samples (200 postings)", "⬆️ Upload a CSV"],
                horizontal=True)
 if src.startswith("📂"):
@@ -25,6 +31,7 @@ else:
         st.stop()
     data = pd.read_csv(file)
 
+# ---- Quick overview of the data ----
 c1, c2, c3 = st.columns(3)
 c1.metric("Postings", f"{len(data):,}")
 if "fraudulent" in data.columns:
@@ -33,18 +40,22 @@ if "fraudulent" in data.columns:
 with st.expander("Preview data"):
     st.dataframe(data.head(20), use_container_width=True)
 
+# True labels are required to compute the metrics
 if "fraudulent" not in data.columns:
     st.error("The file needs a `fraudulent` column (0 = real, 1 = fake).")
     st.stop()
 
+# ---- Evaluate ----
 if st.button(f"🚀 Evaluate {model_name}", type="primary", use_container_width=True):
     with st.spinner("Cleaning and predicting..."):
+        # Same preprocessing + features as training, then predict
         y = data["fraudulent"].astype(int).values
         X = make_features(preprocess(data), tfidf, ohe, scaler)
         y_pred = model.predict(X)
         y_score = fraud_score(model, X)
 
     st.subheader(f"Results: {model_name}")
+    # Metrics
     m = st.columns(5)
     m[0].metric("Accuracy", f"{accuracy_score(y, y_pred):.3f}")
     m[1].metric("Precision", f"{precision_score(y, y_pred, zero_division=0):.3f}")
@@ -52,6 +63,7 @@ if st.button(f"🚀 Evaluate {model_name}", type="primary", use_container_width=
     m[3].metric("F1", f"{f1_score(y, y_pred):.3f}")
     m[4].metric("ROC-AUC", f"{roc_auc_score(y, y_score):.3f}")
 
+    # Confusion matrix (left) and ROC curve (right)
     g1, g2 = st.columns(2)
     with g1:
         fig, ax = plt.subplots(figsize=(5, 4))
@@ -67,6 +79,7 @@ if st.button(f"🚀 Evaluate {model_name}", type="primary", use_container_width=
         ax.set_title("ROC Curve")
         st.pyplot(fig)
 
+    # Predictions table + download
     out = data[["title", "fraudulent"]].copy()
     out["prediction"] = y_pred
     out["fraud_score"] = y_score.round(3)
