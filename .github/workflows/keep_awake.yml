@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      APP_URL: https://jobguard-fake-job-detection-system-lp6q5y69k5au3ltffhfhbf.streamlit.app/
+      APP_URL: https://jobguard-fake-job-detection-system-jobguard.streamlit.app/
     steps:
       - uses: actions/setup-python@v5
         with:

@@ -2,7 +2,7 @@
 
 JobGuard is a machine learning system that reads a job posting and flags it if it looks like a scam, before a job seeker applies. Fake job ads are used to steal personal data and money, and JobGuard helps catch them from the posting's own text and details.
 
-**🔗 Live app:** https://jobguard-fake-job-detection-system-lp6q5y69k5au3ltffhfhbf.streamlit.app/
+**🔗 Live app:** https://jobguard-fake-job-detection-system-jobguard.streamlit.app/
 
 ---
 
